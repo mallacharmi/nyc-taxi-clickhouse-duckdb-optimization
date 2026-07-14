@@ -1,0 +1,31 @@
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3
+    container_name: ch_taxi_warehouse
+    ports:
+      - "8124:8123"   # HTTP interface, host port 8124 (avoids common conflicts
+                       # with 8123/9000/9001 seen on some Windows/Docker setups)
+      - "9002:9000"   # Native TCP interface, remapped to host 9002
+                       # (unused by our Python scripts -- HTTP only)
+    environment:
+      CLICKHOUSE_DB: taxi_dw
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  clickhouse_data:
+  clickhouse_logs:

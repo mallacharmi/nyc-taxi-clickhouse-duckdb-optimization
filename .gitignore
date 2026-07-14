@@ -1,0 +1,10 @@
+data/
+*.duckdb
+*.duckdb.wal
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.json
+!package.json
+.DS_Store
